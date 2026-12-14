@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hai Anas — I Have a Crush on You</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --primary-dark: #e05656;
+            --accent: #ff9f43;
+            --dark: #2d3436;
+            --muted: #636e72;
+            --light: #f5f6fa;
+            --shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff5f5 0%, #fceef5 50%, #edf2ff 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #ff8787);
+            color: #ffffff;
+            padding: 22px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 0.88rem;
+            opacity: 0.95;
+        }
+
+        .audio-section {
+            padding: 16px;
+            background: #fff5f5;
+            border-bottom: 1px solid #f1e3e3;
+            text-align: center;
+        }
+
+        .btn-play {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.98rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-1px);
+            background: var(--primary-dark);
+        }
+
+        .btn-play.playing {
+            background: #2ecc71;
+        }
+
+        .btn-play.playing:hover {
+            background: #27ae60;
+        }
+
+        .visualizer {
+            height: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        .bar {
+            width: 4px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 4px;
+            animation: bounce 0.6s infinite alternate ease-in-out;
+            animation-play-state: paused;
+        }
+
+        .visualizer:not(.paused) .bar {
+            animation-play-state: running;
+        }
+
+        .bar:nth-child(1) { animation-delay: 0.0s; }
+        .bar:nth-child(2) { animation-delay: 0.12s; }
+        .bar:nth-child(3) { animation-delay: 0.24s; }
+        .bar:nth-child(4) { animation-delay: 0.36s; }
+        .bar:nth-child(5) { animation-delay: 0.48s; }
+
+        @keyframes bounce {
+            from { height: 5px; }
+            to { height: 24px; }
+        }
+
+        .upload-area {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        label.file-label {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: #444;
+            border: 1px dashed #ccc;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        label.file-label:hover {
+            background: #f8f9fa;
+            border-color: var(--primary);
+        }
+
+        .content-wrapper {
+            padding: 22px;
+            line-height: 1.72;
+            font-size: 0.98rem;
+            max-height: 58vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .intro-note {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+
+        .message-block {
+            margin-bottom: 18px;
+            padding: 16px;
+            background: #fafafa;
+            border-left: 4px solid var(--primary);
+            border-radius: 0 10px 10px 0;
+            transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+        }
+
+        .message-block.soft-accent {
+            border-left-color: var(--accent);
+        }
+
+        .message-block.revealed {
+            background: #fff9f9;
+            box-shadow: 0 4px 14px rgba(255, 107, 107, 0.08);
+        }
+
+        .highlight {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .pantun {
+            font-style: italic;
+            text-align: center;
+            margin-top: 18px;
+            margin-bottom: 0;
+            padding: 20px 16px;
+            background: linear-gradient(135deg, #fff0f5, #fce4ec);
+            border-radius: 14px;
+            border-left: 4px solid #ff9a9e;
+            line-height: 1.85;
+            color: #c0392b;
+        }
+
+        .pantun-icon {
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+            display: block;
+            font-style: normal;
+        }
+
+        .actions {
+            padding: 20px;
+            background: #fafafa;
+            border-top: 1px solid #eeeeee;
+            text-align: center;
+        }
+
+        .actions-prompt {
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 11px 14px;
+            margin-bottom: 10px;
+            border: 1px solid #dddddd;
+            background: #ffffff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: var(--dark);
+        }
+
+        .action-btn:hover,
+        .action-btn.selected {
+            background: #fff5f5;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .wa-link {
+            background: #25D366;
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+        }
+
+        .wa-link:hover {
+            background: #20bd5a;
+            color: #ffffff;
+        }
+
+        .feedback-toast {
+            min-height: 20px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 14px;
+            font-size: 0.76rem;
+            color: #888888;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Hai Anas ❤️</h1>
+        <div class="subtitle">Kejujuran Dari Hati • Melodi Latar Lembut</div>
+    </header>
+
+    <div class="audio-section">
+        <button id="toggleAudio" class="btn-play" type="button">▶ Putar Melodi &amp; Sorot Pesan</button>
+        <div class="visualizer paused" id="viz" aria-hidden="true">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <div class="upload-area">
+            <label for="audioFile" class="file-label">📁 Pilih File MP3 Lagu Kamu (Opsional)</label>
+            <input type="file" id="audioFile" accept="audio/*">
+            <small id="fileNameDisplay" style="display:block; margin-top:6px;">Menggunakan melodi lembut bawaan</small>
+        </div>
+    </div>
+
+    <div class="content-wrapper" id="contentArea">
+        <p class="intro-note">
+            Tarik napas pelan ya, Anas. Kamu bisa langsung membaca pesan ini, atau tekan tombol putar di atas untuk melodi latar lembut.
+        </p>
+
+        <div class="message-block">
+            Hai Anas, maaf ya kalau tiba-tiba ngirim pesan kayak gini. Dari awal kita sering pergi berdua, entah kenapa obrolan dan kebersamaan kita selalu bikin hari-hariku terasa jauh lebih <span class="highlight">ringan dan bermakna</span>.<br><br>
+            Jujur sempat ragu buat ngomong, karena aku nggak mau bikin suasana di antara kita jadi canggung atau aneh.<br><br>
+            Tapi makin ke sini, ada satu rasa yang pengen banget aku jujurin ke kamu—pelan-pelan, apa adanya, tanpa dibuat-buat.
+        </div>
+
+        <div class="message-block soft-accent">
+            <strong>Hai Anas, i have crush on you.</strong><br><br>
+            Tapi aku gaada niatan buat sama kamu ataupun jadi pacar kamu, aku malahan berharap kamu bisa bahagia sama pilihan kamu, walaupun pilihan kamu bukan aku. Cukup jadi temen kamu aku udah buat seneng banget.<br><br>
+            Aku cuman mau mengutarakan perasaan aku ke kamu, gimana pun jawaban kamu bakalan selalu aku terima walaupun pasti ada senang dan sakitnya.<br><br>
+            Terimakasih ya untuk bahagianya selama ini, tanpa kamu sadari, kamu udah buat aku selalu <span class="highlight">bahagia, senang dan gembira</span>.<br><br>
+            Jujur aku cuma pengen lega karena nggak ada lagi yang aku pendam sendirian—biar hati aku tetap tenang dan bisa terus mendoakan yang terbaik buat langkah kamu ke depan.
+        </div>
+
+        <div class="pantun message-block">
+            <span class="pantun-icon">💫</span>
+            Bintang redup di ujung langit,<br>
+            Menemani malam yang sunyi sepi.<br>
+            Rasa ini tumbuh pelan-pelan hangat,<br>
+            Meski tak pernah kau miliki.
+        </div>
+    </div>
+
+    <div class="actions">
+        <p class="actions-prompt">Gimana perasaanmu setelah baca ini, Anas?</p>
+        <button class="action-btn" type="button" data-reply="Hai, makasih ya udah cerita jujur. Tetap temenan baik ya 😊">
+            Tetap temenan baik ya 😊
+        </button>
+        <button class="action-btn" type="button" data-reply="Hai, makasih ya udah bikin hangat selama ini. Makasih udah cerita 💕">
+            Makasih udah cerita 💕
+        </button>
+
+        <div class="feedback-toast" id="feedbackToast"></div>
+
+        <a href="#" id="waLink" class="action-btn wa-link" target="_blank" rel="noopener noreferrer">
+            📲 Kirim Balasan ke WhatsApp
+        </a>
+        <button class="action-btn" id="copyBtn" type="button">Salin Teks Balasan</button>
+    </div>
+
+    <footer>
+        Dikirim dengan tulus • Dibuat khusus untuk Anas
+    </footer>
+</div>
+
+<audio id="myAudio" loop></audio>
+
+<script>
+    // GANTI NOMOR DI BAWAH INI DENGAN NOMOR WHATSAPP KAMU (format internasional tanpa '+', contoh: 6281234567890)
+    const MY_WHATSAPP_NUMBER = "6281234567890";
+
+    const audio = document.getElementById("myAudio");
+    const toggleBtn = document.getElementById("toggleAudio");
+    const fileInput = document.getElementById("audioFile");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+    const viz = document.getElementById("viz");
+    const contentArea = document.getElementById("contentArea");
+    const contentBlocks = document.querySelectorAll(".message-block");
+    const replyButtons = document.querySelectorAll("[data-reply]");
+    const waLink = document.getElementById("waLink");
+    const copyBtn = document.getElementById("copyBtn");
+    const feedbackToast = document.getElementById("feedbackToast");
+
+    let isPlaying = false;
+    let useCustomAudio = false;
+    let audioCtx = null;
+    let ambientTimer = null;
+
+    let currentReplyText = "Hai, makasih ya udah cerita. Aku menghargai kejujuran kamu. Semoga kita tetap bisa berteman baik.";
+
+    function updateWaLink() {
+        waLink.href = `https://wa.me/${MY_WHATSAPP_NUMBER}?text=${encodeURIComponent(currentReplyText)}`;
+    }
+    updateWaLink();
+
+    function startAmbientSynth() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+        }
+
+        const notes = [261.63, 329.63, 392.00, 440.00, 523.25, 493.88, 392.00, 329.63];
+        let step = 0;
+
+        function playTone() {
+            if (!isPlaying || useCustomAudio || !audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.035, now + 0.25);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 1.9);
+
+            step++;
+        }
+
+        clearInterval(ambientTimer);
+        playTone();
+        ambientTimer = setInterval(playTone, 1400);
+    }
+
+    function stopAmbientSynth() {
+        clearInterval(ambientTimer);
+        ambientTimer = null;
+    }
+
+    function setPlayingUI(playing) {
+        isPlaying = playing;
+        if (playing) {
+            toggleBtn.innerHTML = "⏸ Pause Melodi";
+            toggleBtn.classList.add("playing");
+            viz.classList.remove("paused");
+        } else {
+            toggleBtn.innerHTML = "▶ Lanjutkan Melodi";
+            toggleBtn.classList.remove("playing");
+            viz.classList.add("paused");
+        }
+    }
+
+    fileInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        stopAmbientSynth();
+        audio.pause();
+
+        const objectUrl = URL.createObjectURL(file);
+        audio.src = objectUrl;
+        useCustomAudio = true;
+        fileNameDisplay.textContent = "✅ Dimuat: " + file.name;
+        fileNameDisplay.style.color = "#27ae60";
+        audio.load();
+
+        setPlayingUI(false);
+        toggleBtn.innerHTML = "▶ Putar Lagu & Sorot Pesan";
+    });
+
+    toggleBtn.addEventListener("click", async function () {
+        if (isPlaying) {
+            if (useCustomAudio) {
+                audio.pause();
+            } else {
+                stopAmbientSynth();
+            }
+            setPlayingUI(false);
+            return;
+        }
+
+        if (useCustomAudio) {
+            try {
+                await audio.play();
+                setPlayingUI(true);
+                highlightBlocksGradually();
+            } catch (err) {
+                feedbackToast.textContent = "Tidak bisa memutar file audio ini. Coba pilih file MP3 lain.";
+            }
+        } else {
+            startAmbientSynth();
+            setPlayingUI(true);
+            highlightBlocksGradually();
+        }
+    });
+
+    function highlightBlocksGradually() {
+        contentBlocks.forEach((block, index) => {
+            setTimeout(() => {
+                block.classList.add("revealed");
+                contentArea.scrollTo({
+                    top: contentArea.scrollHeight,
+                    behavior: "smooth"
+                });
+            }, index * 1200);
+        });
+    }
+
+    replyButtons.forEach((btn) => {
+        btn.addEventListener("click", function () {
+            replyButtons.forEach((b) => b.classList.remove("selected"));
+            this.classList.add("selected");
+            currentReplyText = this.getAttribute("data-reply");
+            updateWaLink();
+            feedbackToast.textContent = "Teks balasan dipilih. Siap dikirim via WhatsApp atau disalin.";
+        });
+    });
+
+    copyBtn.addEventListener("click", async function () {
+        try {
+            await navigator.clipboard.writeText(currentReplyText);
+            feedbackToast.textContent = "Teks balasan berhasil disalin ke clipboard!";
+        } catch (err) {
+            feedbackToast.textContent = "Gagal menyalin otomatis. Silakan salin manual dari WhatsApp.";
+        }
+    });
+</script>
+
+</body>
+</html>
